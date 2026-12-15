@@ -1,4 +1,4 @@
-# Third Man Talks Studio — V0.7
+# Third Man Talks Studio — V0.7.1
 
 Browser-first cinematic cricket production studio. V0.7 adds an external-ChatGPT director workflow on top of V0.6 JSON-driven production.
 
@@ -36,7 +36,7 @@ See AGENTS.md for system-first roadmap. Preserve led-stumps-backup.js.
 ## AI Director (V0.7)
 Open AI Director from Production Studio or visit /director.html. Enter a topic, duration (25–45 integer seconds), and language. Generate and copy the director prompt into ChatGPT with web research enabled; paste its returned JSON packet back into the director page. This is a deliberate manual transfer, not a remote API integration. The prompt includes the live capability catalog from the runtime resolvers.
 The packet contains the brief, source-linked claims, timed narration and visual beats. Each beat includes a supported scene or null plus explicit gaps. Analyze the packet to see missing capabilities, source links, narration-length warnings, and timing. A structurally valid packet can still be blocked from rendering. No silent visual substitutions.
-Review every source and visual intent, resolve unverified claims and missing capabilities, then check the human-review box. Send to Production Studio in the same tab or download production JSON. The separate director packet download retains research and narration for later audio work. Download the packet before navigating away; director form state is not persisted. Source links are syntax-checked, not independently fact-checked by the browser. Manual review remains mandatory; the direct V0.6 editor remains available for engineering tests.
+Review every source and visual intent, resolve unverified claims and missing capabilities, then check the human-review box. Send to Production Studio in the same tab or download production JSON. The separate director packet download retains research and narration for later audio work. V0.7.1 saves the brief and raw packet locally in this browser (including invalid draft text); approval is never persisted. Download packets for portable backup. Source links are syntax-checked, not independently fact-checked by the browser. Manual review remains mandatory; the direct V0.6 editor remains available for engineering tests.
 Catalog, prompt generation and planner live under director/. Add future adapters through the runtime resolvers and keep parameter metadata synchronized. Do not build speculative topic-specific assets. V0.7 adds no audio synthesis, external AI API, autonomous research or automated asset creation.
 ### Director acceptance
 - Generate a prompt and confirm it includes the current brief and capability catalog.
@@ -44,4 +44,11 @@ Catalog, prompt generation and planner live under director/. Add future adapters
 - Paste a blocked packet with null scene and a required capability; confirm no production handoff.
 - Confirm missing or incompatible scenes and unverified claims block handoff; malformed JSON is reported.
 - Confirm packet and catalog downloads, and production JSON import into Studio.
-- Run npm test (23 expected) and npm run build (4 HTML pages).
+- Run npm test (32 expected) and npm run build (4 HTML pages).
+
+### V0.7.1 — Director usability and handoff
+- Paste/import or Analyze a structurally valid packet with an empty topic to populate the topic, duration and language. An existing topic defines an active brief: differing fields block analysis/handoff until explicitly adopting the packet brief or editing the form. Defaults are placeholders when no topic exists.
+- Brief and raw packet persist in localStorage per browser origin. Refresh restores text but requires fresh analysis and human review; storage failures are reported. Clear draft explicitly resets the saved draft. Do not store sensitive material in the editor.
+- Load supported test packet replaces the draft only after confirmation if nonempty. It is a 25s engineering fixture with ball, bat and wicket reveals and no factual claims. Analyze, manually approve the visual plan, Send to Production Studio, preview and export; this does not produce a publication-ready reel.
+- Download gap requirements for a structurally valid blocked packet. The versioned JSON groups by kind and identifier, retains beat, duration, reason and visual intent, and flags legacy assets needing investigation as adapters. This is input for V0.8, not an automatic implementation queue.
+- Browser acceptance: paste into empty brief, import into conflicting brief, cancel/accept the proposed brief explicitly, refresh and confirm review is reset, verify invalid draft text survives, clear draft, test supported handoff and 25s export, and download grouped gaps from a blocked packet. Run npm test and npm run build; keep main unchanged until approval.

@@ -22,3 +22,5 @@ Do not prioritize a particular cricket topic or prebuild speculative assets. Add
 
 ## Director workflow
 V0.7 uses ChatGPT as an external research/script/visual director with a browser-generated prompt and live capability catalog. Validate director packets, retain sources and narration, report all missing capabilities explicitly, and require human research and visual-plan approval before handoff. Never label supplied source links as independently verified. No API keys or automatic AI requests. Future adapters must update the catalog and validator together.
+
+V0.7.1: retain the raw director draft locally, never persist human approval, never silently replace an active brief, and provide a supported engineering fixture and portable grouped gap requirements. Gap exports are inputs for V0.8, not topic-specific implementation mandates. Verify actual browser handoff and export before merge.
