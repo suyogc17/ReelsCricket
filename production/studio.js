@@ -1,4 +1,4 @@
-import {example,STORAGE_KEY,limits} from './productionSchema.js';
+import {example,compositionExample,STORAGE_KEY,limits} from './productionSchema.js';
 import {parseProduction} from './productionValidator.js';
 import {supportedAssets,legacyAssets} from './assetResolver.js';
 import {supportedAnimations,cameras} from './sceneResolver.js';
@@ -17,6 +17,7 @@ function persist(){try{sessionStorage.setItem(STORAGE_KEY,source.value);return t
 try{source.value=sessionStorage.getItem(STORAGE_KEY)??pretty(example);}catch{source.value=pretty(example);}
 source.addEventListener('input',()=>{check();persist();});
 $('example').onclick=()=>{source.value=pretty(example);check();persist();};
+$('compositionExample').onclick=()=>{if(source.value.trim()&&!confirm('Replace the current specification with the composition engineering fixture?'))return;source.value=pretty(compositionExample);check();persist();};
 $('validate').onclick=()=>{check();persist();};
 preview.onclick=()=>{if(check().ok&&persist())location.assign('./index.html?reel=storyboard');};
 $('save').onclick=()=>{if(!check().ok)return;const url=URL.createObjectURL(new Blob([source.value],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='third-man-talks-storyboard.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};

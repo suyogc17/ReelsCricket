@@ -1,6 +1,7 @@
 import {SCHEMA_VERSION,limits} from './productionSchema.js';
 import {resolveAsset} from './assetResolver.js';
 import {resolveScene,cameras} from './sceneResolver.js';
+import {compositionLimits as cl} from './composition.js';
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const integer=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
 const number=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max;
@@ -39,6 +40,36 @@ export function validateProduction(raw){
    if(!number(distance,1,30))error(p+'.params.distance','Expected 1–30 metres');
    if(!Array.isArray(speeds)||speeds.length!==2||!speeds.every(n=>number(n,1,250)))error(p+'.params.speeds','Expected two speeds, 1–250 km/h');
    params={distance,speeds:Array.isArray(speeds)?[...speeds]:speeds};
+  }else if(s.animation==='multiAssetComposition'){
+   const v=s.params;
+   if(!object(v))error(p+'.params','Expected composition parameters');
+   else{
+    keys(v,['objects'],p+'.params');
+    if(!Array.isArray(v.objects)||!integer(v.objects.length,cl.minObjects,cl.maxObjects))error(p+'.params.objects','Expected 2–4 objects');
+    else{
+     let pitches=0;
+     const objects=v.objects.map((o,j)=>{
+      const q=p+'.params.objects['+j+']';
+      if(!object(o)){error(q,'Expected object');return null;}
+      keys(o,['asset','position','yaw','turns'],q);
+      const a=resolveAsset(o.asset);
+      if(!a.ok)need(q+'.asset','asset',o.asset,a.reason);
+      if(j===0&&o.asset!==s.asset)error(q+'.asset','First object must match scene.asset');
+      const position=o.position===undefined?[0,0,0]:o.position,yaw=o.yaw===undefined?0:o.yaw,turns=o.turns===undefined?0:o.turns;
+      const positionOK=Array.isArray(position)&&position.length===3&&[0,1,2].every(k=>number(position[k],cl.positionMin[k],cl.positionMax[k]));
+      if(!positionOK)error(q+'.position','Expected [x,y,z] within scene bounds');
+      if(!number(yaw,cl.yawMin,cl.yawMax))error(q+'.yaw','Expected degrees -180 to 180');
+      if(!number(turns,cl.turnsMin,cl.turnsMax))error(q+'.turns','Expected turns -2 to 2');
+      if(o.asset==='pitch'){
+       pitches++;
+       if(!positionOK||position.some(n=>n!==0)||yaw!==0||turns!==0)error(q,'Pitch must be stationary at origin');
+      }
+      return {asset:o.asset,position,yaw,turns};
+     });
+     if(pitches>1)error(p+'.params.objects','Only one pitch is allowed');
+     params={objects};
+    }
+   }
   }else if(s.params!==undefined&&(!object(s.params)||Object.keys(s.params).length))error(p+'.params','This animation accepts no parameters');
   shots.push({asset:s.asset,animation:s.animation,duration:s.duration,camera,heading:s.heading??'',caption:s.caption??'',params});
  });
