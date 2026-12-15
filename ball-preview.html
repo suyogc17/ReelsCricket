@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Third Man Talks | Ball inspection</title>
+    <title>Third Man Talks | Asset Lab</title>
     <style>
       * {
         box-sizing: border-box;
@@ -66,17 +66,17 @@
     <div id="view"></div>
     <header>
       <h1>THIRD MAN TALKS · ASSET LAB</h1>
-      <p>Cricket ball V0.4.2 — live 3D preview</p>
+      <p>Reusable cricket assets — live 3D preview</p>
     </header>
     <footer>
       <p>Drag to orbit · Scroll to zoom</p>
-      <button id="spin">Pause rotation</button
+      <select id="asset" aria-label="Asset" style="pointer-events:auto"><option value="ball">Cricket ball</option><option value="bat">Cricket bat</option><option value="wicket">Wicket</option></select><button id="spin">Pause rotation</button
       ><button id="reset">Reset camera</button>
     </footer>
     <script type="module">
       import * as THREE from 'three';
       import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-      import { createCricketBall } from './cricketBall.js';
+      import { createAsset } from './engine/assetRegistry.js';
       const host = document.querySelector('#view');
       const scene = new THREE.Scene();
       scene.background = new THREE.Color('#10141d');
@@ -96,9 +96,26 @@
       controls.autoRotateSpeed = 0.75;
       controls.update();
       controls.saveState();
-      const ball = createCricketBall({ radius: 1 });
-      ball.rotation.set(0.32, 0, -0.24);
-      scene.add(ball);
+      let current;
+      function showAsset(id) {
+        if(current) {
+          scene.remove(current);
+          const resources=new Set();
+          current.traverse(o=>{if(o.geometry)resources.add(o.geometry);for(const m of (Array.isArray(o.material)?o.material:[o.material]))if(m){resources.add(m);for(const v of Object.values(m))if(v?.isTexture)resources.add(v);}});
+          for(const resource of resources)resource.dispose();
+        }
+        const asset=createAsset(id,id==='ball'?{radius:1}:undefined);
+        current=asset.group??asset;
+        const bounds=new THREE.Box3().setFromObject(current);
+        const size=bounds.getSize(new THREE.Vector3());
+        const center=bounds.getCenter(new THREE.Vector3());
+        const scale=2/Math.max(size.x,size.y,size.z);
+        current.scale.multiplyScalar(scale);
+        current.position.sub(center.multiplyScalar(scale));
+        scene.add(current);
+      }
+      showAsset('ball');
+      document.querySelector('#asset').onchange=e=>showAsset(e.target.value);
       scene.add(new THREE.HemisphereLight('#e3ecff', '#45342a', 1.35));
       function light(color, power, x, y, z) {
         const l = new THREE.DirectionalLight(color, power);
