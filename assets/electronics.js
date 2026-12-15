@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { explodedAmount, contactPose } from './cutawayMotion.js';
+import { explodedAmount, contactPose } from '../scenes/cutawayMotion.js';
 
 // Conceptual teaching model; component layout and sensing hardware are not
 // a teardown or a manufacturer-specific engineering drawing.
