@@ -1,5 +1,5 @@
 // LED bails shot definitions. Assets are injected by main.js.
-import { createTimeline } from './timeline.js';
+import { createTimeline } from './engine/timeline.js';
 
 export const REEL_DURATION = 30;
 
