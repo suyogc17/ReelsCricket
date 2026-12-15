@@ -2,7 +2,18 @@ import * as THREE from 'three';
 import { createPlaybackClock } from './engine/timeline.js';
 import { reels, getReel } from './engine/reelRegistry.js';
 
-const definition = getReel(new URLSearchParams(location.search).get('reel'));
+import { createStoryboardDefinition } from './production/storyboardEngine.js';
+import { parseProduction } from './production/productionValidator.js';
+import { STORAGE_KEY } from './production/productionSchema.js';
+
+const requested = new URLSearchParams(location.search).get('reel');
+let definition = getReel(requested);
+if(requested==='storyboard'){
+  let saved;
+  try{saved=parseProduction(sessionStorage.getItem(STORAGE_KEY)??'');}catch{}
+  if(!saved?.ok){location.replace('./studio.html');throw new Error('No valid saved storyboard');}
+  definition=createStoryboardDefinition(saved.spec);
+}
 let isExporting = false;
 
 // Scene and layout
@@ -253,17 +264,21 @@ seekInput.oninput = () => {
 };
 const selector = document.createElement('select');
 selector.setAttribute('aria-label','Select production');
-for (const reel of reels) {
+for (const reel of [...reels, {id:'storyboard',title:'JSON storyboard'}]) {
  const option = document.createElement('option');
  option.value = reel.id; option.textContent = reel.title; selector.append(option);
 }
 selector.value = definition.id;
 selector.onchange = () => {
+ if(selector.value==='storyboard'){location.assign('./studio.html');return;}
  const url = new URL(location.href);
  url.searchParams.set('reel',selector.value);
  location.assign(url.href);
 };
-controls.append(selector, playButton, seekInput, timeLabel, exportButton);
+const studioButton=document.createElement('button');
+studioButton.textContent='Production Studio';
+studioButton.onclick=()=>location.assign('./studio.html');
+controls.append(studioButton, selector, playButton, seekInput, timeLabel, exportButton);
 document.body.appendChild(controls);
 
 // Draw animation and text onto export canvas
@@ -438,7 +453,7 @@ exportButton.onclick = () => {
     const link = document.createElement('a');
 
     link.href = url;
-    link.download = `ThirdManTalks_${definition.id}_V05.${extension}`;
+    link.download = `ThirdManTalks_${definition.id}_${definition.id==='storyboard'?'V06':'V05'}.${extension}`;
 
     document.body.appendChild(link);
     link.click();
@@ -462,6 +477,7 @@ exportButton.onclick = () => {
     playButton.disabled = false;
     seekInput.disabled = false;
     selector.disabled = false;
+    studioButton.disabled = false;
     playButton.textContent = 'Pause';
   };
 
@@ -477,6 +493,7 @@ exportButton.onclick = () => {
   playButton.disabled = true;
   seekInput.disabled = true;
   selector.disabled = true;
+  studioButton.disabled = true;
   playButton.textContent = 'Pause';
 
   exportButton.disabled = true;

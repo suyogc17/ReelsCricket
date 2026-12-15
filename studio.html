@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Third Man Talks | Production Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101722;color:#edf2f7;font:15px system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:24px}h1{font-size:24px}p{color:#bfcbd9;line-height:1.5}a{color:#ffcf57}textarea{width:100%;min-height:400px;background:#080d16;color:#e8eef9;border:1px solid #526071;border-radius:8px;padding:14px;font:14px/1.5 monospace;resize:vertical}button{background:#ffcf57;color:#111;border:0;border-radius:7px;padding:10px 14px;font-weight:bold;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.panel{padding:14px;border:1px solid #39485c;border-radius:8px;margin:12px 0}#report{white-space:pre-wrap;overflow-wrap:anywhere}input{max-width:100%}label{display:block;margin:8px 0}
+</style></head>
+<body><main>
+<a href="./index.html">← Existing productions</a> · <a href="./ball-preview.html">Asset Lab</a>
+<h1>THIRD MAN TALKS · PRODUCTION STUDIO</h1>
+<p>Load or paste a JSON storyboard. Validate its capabilities, then preview and export using the shared 3D production engine. No per-reel JavaScript required.</p>
+<div class="panel" id="capabilities"></div>
+<label for="source">Production specification · JSON schema v1</label>
+<textarea id="source" spellcheck="false"></textarea>
+<div class="actions"><button id="example">Load example</button><button id="validate">Validate</button><button id="preview" disabled>Preview and export</button><button id="save">Download JSON</button></div>
+<label>Import JSON file <input id="file" type="file" accept=".json,application/json"></label>
+<pre id="report" class="panel" role="status" aria-live="polite"></pre>
+<p>Preview runs in this tab. Use its Studio button to return to your saved specification. Keep the tab active when exporting video.</p>
+</main><script type="module" src="./production/studio.js"></script></body></html>
