@@ -1,13 +1,8 @@
 import * as THREE from 'three';
-import { createCricketBall } from './cricketBall.js';
-import { createPlaybackClock } from './timeline.js';
-import { createLedBailsTimeline } from './ledBailsTimeline.js';
-import { createPitch } from './pitch.js';
-import { createWicket } from './wicket.js';
-import { createStadium } from './stadium.js';
-import { createBailElectronics } from './electronics.js';
-import { createLightingRig } from './lighting.js';
+import { createPlaybackClock } from './engine/timeline.js';
+import { reels, getReel } from './engine/reelRegistry.js';
 
+const definition = getReel(new URLSearchParams(location.search).get('reel'));
 let isExporting = false;
 
 // Scene and layout
@@ -47,34 +42,8 @@ function resize() {
 resize();
 window.addEventListener('resize', resize);
 
-// Reusable cricket ball asset
-const ball = createCricketBall();
-scene.add(ball);
-
-// Reusable pitch, wicket and stadium assets.
-const { group: pitchGroup } = createPitch({
-  maxAnisotropy: renderer.capabilities.getMaxAnisotropy(),
-});
-scene.add(pitchGroup);
-
-const { group: wicketGroup, bails, bailGlows, bailLights } = createWicket();
-scene.add(wicketGroup);
-
-// Camera
-camera.position.set(3.5, 2.5, 6.5);
-camera.lookAt(0, 1.2, 0.6);
-
-// Stadium and technical studio use independent reusable lighting presets.
-const stadiumGroup = createStadium();
-scene.add(stadiumGroup);
-const lighting = createLightingRig(scene, renderer);
-
-// Place the illustrative cutaway on its own stage, as in V0.2.
-const electronicsRig = createBailElectronics();
-const { electronics, internalLEDs, contactIndicators } = electronicsRig;
-electronics.position.set(0, 12, 0);
-electronics.visible = false;
-scene.add(electronics);
+const production = definition.create({scene,camera,renderer});
+const {timeline,captions,headingAt} = production;
 
 // ========================================
 // CINEMATIC SUBTITLES AND BRANDING
@@ -148,65 +117,6 @@ technicalLabel.style.cssText = `
 
 stage.appendChild(technicalLabel);
 
-// Subtitle timeline
-const captions = [
-  {
-    start: 0,
-    end: 2,
-    text: 'Ball stumps se takrate hi...',
-  },
-  {
-    start: 2,
-    end: 4,
-    text: 'ye <em>lights</em> kaise jal jaati hain?',
-  },
-  {
-    start: 4,
-    end: 6.5,
-    text: 'Iske peeche hai ek smart technology.',
-  },
-  {
-    start: 6.5,
-    end: 9,
-    text: 'Jise <em>Zing Wicket System</em> kehte hain.',
-  },
-  {
-    start: 9,
-    end: 12,
-    text: 'Zing bail ke andar ek <em>microprocessor</em> hota hai.',
-  },
-  {
-    start: 12,
-    end: 15,
-    text: 'Jo uske dono ends ko monitor karta hai.',
-  },
-  {
-    start: 15,
-    end: 18,
-    text: 'Ek end uthe, toh light nahi jalti...',
-  },
-  {
-    start: 18,
-    end: 21,
-    text: 'Dono ends nikle, toh LED flash karti hai.',
-  },
-  {
-    start: 21,
-    end: 24,
-    text: 'Isse third umpire ko exact moment...',
-  },
-  {
-    start: 24,
-    end: 27,
-    text: '<em>Run-out</em> aur <em>stumping</em> mein identify karne mein madad milti hai.',
-  },
-  {
-    start: 27,
-    end: 30,
-    text: 'Cricket mein technology bhi <em>game changer</em> hai!',
-  },
-];
-
 let previousCaption = -1;
 
 function updateSubtitles(t) {
@@ -249,51 +159,15 @@ function updateSubtitles(t) {
     subtitle.style.transform = `translateY(${Math.max(0, 8 - elapsed * 45)}px)`;
   }
 
-  // Scene-specific labels
-  if (t < 4) {
-    technicalLabel.innerHTML = 'HOW LED STUMPS WORK';
-  } else if (t < 9) {
-    technicalLabel.innerHTML = 'ZING WICKET SYSTEM';
-  } else if (t < 15) {
-    technicalLabel.innerHTML =
-      'INSIDE THE BAIL<br><small>ILLUSTRATIVE MODEL</small>';
-  } else if (t < 21) {
-    technicalLabel.innerHTML =
-      t < 18
-        ? 'ONE END LIFTS<br><small>ILLUSTRATIVE MODEL</small>'
-        : 'BOTH ENDS CLEAR<br><small>ILLUSTRATIVE MODEL</small>';
-  } else if (t < 27) {
-    technicalLabel.innerHTML = 'WITHIN 1 MILLISECOND';
-  } else {
-    technicalLabel.innerHTML = 'FOLLOW FOR MORE<br>CRICKET SCIENCE';
-  }
+  technicalLabel.innerHTML = headingAt(t);
 }
 
-// ========================================
-// 30-SECOND REEL TIMELINE
-// ========================================
-
-const timeline = createLedBailsTimeline({
-  camera,
-  ball,
-  bails,
-  electronics,
-  internalLEDs,
-  contactIndicators,
-  bailGlows,
-  bailLights,
-  electronicsRig,
-});
 const clock = createPlaybackClock(timeline.duration);
 
 function renderAt(seconds) {
   const frame = timeline.evaluate(seconds);
   // The timeline owns animation state; the environment follows the current shot.
-  const technical = electronics.visible;
-  stadiumGroup.visible = !technical;
-  pitchGroup.visible = !technical;
-  wicketGroup.visible = !technical;
-  lighting.apply(technical ? 'technical' : 'stadium');
+  production.updateEnvironment?.(frame.time);
   updateSubtitles(frame.time);
   renderer.render(scene, camera);
   return frame;
@@ -377,7 +251,19 @@ seekInput.oninput = () => {
   playButton.textContent = 'Play';
   clock.seek(Number(seekInput.value));
 };
-controls.append(playButton, seekInput, timeLabel, exportButton);
+const selector = document.createElement('select');
+selector.setAttribute('aria-label','Select production');
+for (const reel of reels) {
+ const option = document.createElement('option');
+ option.value = reel.id; option.textContent = reel.title; selector.append(option);
+}
+selector.value = definition.id;
+selector.onchange = () => {
+ const url = new URL(location.href);
+ url.searchParams.set('reel',selector.value);
+ location.assign(url.href);
+};
+controls.append(selector, playButton, seekInput, timeLabel, exportButton);
 document.body.appendChild(controls);
 
 // Draw animation and text onto export canvas
@@ -552,7 +438,7 @@ exportButton.onclick = () => {
     const link = document.createElement('a');
 
     link.href = url;
-    link.download = `ThirdManTalks_LED_Bails_V044.${extension}`;
+    link.download = `ThirdManTalks_${definition.id}_V05.${extension}`;
 
     document.body.appendChild(link);
     link.click();
@@ -575,6 +461,7 @@ exportButton.onclick = () => {
     clock.restart();
     playButton.disabled = false;
     seekInput.disabled = false;
+    selector.disabled = false;
     playButton.textContent = 'Pause';
   };
 
@@ -589,6 +476,7 @@ exportButton.onclick = () => {
   isExporting = true;
   playButton.disabled = true;
   seekInput.disabled = true;
+  selector.disabled = true;
   playButton.textContent = 'Pause';
 
   exportButton.disabled = true;
