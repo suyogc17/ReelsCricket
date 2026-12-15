@@ -4,6 +4,7 @@ import {parsePacket,createHandoff} from './productionPlanner.js';
 import {defaultBrief,packetBrief,reconcileBrief,saveDraft,loadDraft} from './directorDraft.js';
 import {supportedTestPacket} from './testPacket.js';
 import {createGapRequirements} from './gapRequirements.js';
+import {readRegistry,writeRegistry,upsertReport} from '../capabilities/registry.js';
 import {STORAGE_KEY} from '../production/productionSchema.js';
 const $=id=>document.getElementById(id);
 const readBrief=()=>({topic:$('topic').value.trim(),duration:Number($('duration').value),language:$('language').value});
@@ -14,9 +15,9 @@ function persist(){let ok=false;try{ok=saveDraft(localStorage,readBrief(),$('pac
 function sync(){
  const ready=!!(result?.renderable&&!result.unverified.length&&review.checked);
  $('handoff').disabled=!ready;$('saveSpec').disabled=!ready;$('savePacket').disabled=!result?.ok;
- $('saveGaps').disabled=!(result?.ok&&result.gaps.length);$('usePacketBrief').hidden=!conflictingPacket;review.disabled=!(result?.renderable&&!result.unverified.length);
+ $('saveGaps').disabled=!(result?.ok&&result.gaps.length);$('addRegistry').disabled=$('saveGaps').disabled;$('usePacketBrief').hidden=!conflictingPacket;review.disabled=!(result?.renderable&&!result.unverified.length);
 }
-function invalidate(){result=null;conflictingPacket=null;review.checked=false;status.textContent='Analyze the current packet before handoff.';detail.replaceChildren();sync();}
+function invalidate(){$('registryStatus').textContent='';result=null;conflictingPacket=null;review.checked=false;status.textContent='Analyze the current packet before handoff.';detail.replaceChildren();sync();}
 function append(tag,text,parent=detail){const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;}
 function analyze(){
  review.checked=false;detail.replaceChildren();conflictingPacket=null;
@@ -58,6 +59,18 @@ $('clearDraft').onclick=()=>{
 };
 $('saveGaps').onclick=()=>{try{download('third-man-talks-capability-requirements.json',JSON.stringify(createGapRequirements(result),null,2));}catch(e){status.textContent=e.message;}};
 
+$('addRegistry').onclick=()=>{
+ try{
+  const report=createGapRequirements(result),registry=readRegistry(localStorage);
+  let update=upsertReport(registry,report);
+  if(update.status==='conflict'){
+   if(!confirm('Replace the existing capability report for this production?'))return;
+   update=upsertReport(registry,report,{replace:true});
+  }
+  if(update.status!=='duplicate')writeRegistry(localStorage,update.registry);
+  $('registryStatus').textContent='Registry: '+update.status+'. Open Capability Registry to view demand.';
+ }catch(e){$('registryStatus').textContent='Registry update failed: '+e.message;}
+};
 $('generate').onclick=()=>{try{$('prompt').value=createDirectorPrompt(readBrief());$('copyStatus').textContent='Prompt ready.';}catch(e){$('copyStatus').textContent=e.message;}};
 $('copy').onclick=async()=>{if(!$('prompt').value)return;try{await navigator.clipboard.writeText($('prompt').value);$('copyStatus').textContent='Copied.';}catch{$('prompt').focus();$('prompt').select();$('copyStatus').textContent='Clipboard unavailable. Press Ctrl+C to copy selected text.';}};
 $('catalog').onclick=()=>download('third-man-talks-capabilities.json',JSON.stringify(capabilityCatalog(),null,2));
