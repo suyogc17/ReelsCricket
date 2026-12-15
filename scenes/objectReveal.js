@@ -1,0 +1,1 @@
+export function objectReveal(object,t,duration=1){if(!(duration>0))throw new RangeError('Positive duration required');const p=Math.max(0,Math.min(1,t/duration));object.rotation.y=p*Math.PI*2;return p;}
