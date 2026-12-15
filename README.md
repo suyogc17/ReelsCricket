@@ -1,9 +1,9 @@
-# Third Man Talks Studio — V0.6
+# Third Man Talks Studio — V0.7.1
 
-Browser-first cinematic cricket production studio. V0.6 adds JSON-driven production without changing existing LED bails and bowling-speed reel definitions.
+Browser-first cinematic cricket production studio. V0.7 adds an external-ChatGPT director workflow on top of V0.6 JSON-driven production.
 
 ## Run
-Import this branch in StackBlitz, or run `npm install` and `npm run dev`. Open Production Studio from the preview controls or visit `/studio.html`. The Asset Lab is at `/ball-preview.html`. `npm test` runs pure engine and storyboard tests; `npm run build` should emit all three HTML entries.
+Import this branch in StackBlitz, or run `npm install` and `npm run dev`. Open Production Studio from the preview controls or visit `/studio.html`. The Asset Lab is at `/ball-preview.html`. `npm test` runs pure engine and storyboard tests; `npm run build` should emit all four HTML entries.
 
 ## JSON-driven workflow
 1. Load the example, paste a specification or import a JSON file.
@@ -27,8 +27,28 @@ production/productionSchema.js defines the version, limits and sample. productio
 - Default JSON validates, previews two scenes for 6s, and exports at 1080x1920, target 30 fps (MP4/WebM according to browser).
 - Edit or reorder scenes, change duration and captions; preview reflects changes; backward seeking restores the correct shot.
 - Unsupported asset/animation/camera, wrong duration or invalid JSON blocks preview and shows actionable diagnostics.
-- JSON download/import round trip works. Verify all 13 Node tests and three production HTML outputs.
+- JSON download/import round trip works. Verify all 23 Node tests and four production HTML outputs.
 - Keep tab active during real-time video recording. No audio, remote AI generation, automatic asset creation or visual QA yet; ChatGPT acts as director and human approval remains required. Electronics remain illustrative and facts must be verified before publication.
 - Stages are pre-created for deterministic seeking; memory/performance with long or asset-heavy storyboards needs browser testing.
 
 See AGENTS.md for system-first roadmap. Preserve led-stumps-backup.js.
+
+## AI Director (V0.7)
+Open AI Director from Production Studio or visit /director.html. Enter a topic, duration (25–45 integer seconds), and language. Generate and copy the director prompt into ChatGPT with web research enabled; paste its returned JSON packet back into the director page. This is a deliberate manual transfer, not a remote API integration. The prompt includes the live capability catalog from the runtime resolvers.
+The packet contains the brief, source-linked claims, timed narration and visual beats. Each beat includes a supported scene or null plus explicit gaps. Analyze the packet to see missing capabilities, source links, narration-length warnings, and timing. A structurally valid packet can still be blocked from rendering. No silent visual substitutions.
+Review every source and visual intent, resolve unverified claims and missing capabilities, then check the human-review box. Send to Production Studio in the same tab or download production JSON. The separate director packet download retains research and narration for later audio work. V0.7.1 saves the brief and raw packet locally in this browser (including invalid draft text); approval is never persisted. Download packets for portable backup. Source links are syntax-checked, not independently fact-checked by the browser. Manual review remains mandatory; the direct V0.6 editor remains available for engineering tests.
+Catalog, prompt generation and planner live under director/. Add future adapters through the runtime resolvers and keep parameter metadata synchronized. Do not build speculative topic-specific assets. V0.7 adds no audio synthesis, external AI API, autonomous research or automated asset creation.
+### Director acceptance
+- Generate a prompt and confirm it includes the current brief and capability catalog.
+- Paste a supported packet; review narration and claims, approve, transfer to Studio, preview and export.
+- Paste a blocked packet with null scene and a required capability; confirm no production handoff.
+- Confirm missing or incompatible scenes and unverified claims block handoff; malformed JSON is reported.
+- Confirm packet and catalog downloads, and production JSON import into Studio.
+- Run npm test (32 expected) and npm run build (4 HTML pages).
+
+### V0.7.1 — Director usability and handoff
+- Paste/import or Analyze a structurally valid packet with an empty topic to populate the topic, duration and language. An existing topic defines an active brief: differing fields block analysis/handoff until explicitly adopting the packet brief or editing the form. Defaults are placeholders when no topic exists.
+- Brief and raw packet persist in localStorage per browser origin. Refresh restores text but requires fresh analysis and human review; storage failures are reported. Clear draft explicitly resets the saved draft. Do not store sensitive material in the editor.
+- Load supported test packet replaces the draft only after confirmation if nonempty. It is a 25s engineering fixture with ball, bat and wicket reveals and no factual claims. Analyze, manually approve the visual plan, Send to Production Studio, preview and export; this does not produce a publication-ready reel.
+- Download gap requirements for a structurally valid blocked packet. The versioned JSON groups by kind and identifier, retains beat, duration, reason and visual intent, and flags legacy assets needing investigation as adapters. This is input for V0.8, not an automatic implementation queue.
+- Browser acceptance: paste into empty brief, import into conflicting brief, cancel/accept the proposed brief explicitly, refresh and confirm review is reset, verify invalid draft text survives, clear draft, test supported handoff and 25s export, and download grouped gaps from a blocked packet. Run npm test and npm run build; keep main unchanged until approval.
