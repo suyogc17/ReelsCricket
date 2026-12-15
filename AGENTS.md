@@ -16,5 +16,6 @@ Actual 3D equipment, cinematic lighting, camera moves, impacts, trajectories and
 Natural Hinglish, curiosity-driven hooks, verified facts and satisfying payoff. Label conceptual electronics and simplified physics; no invented proprietary hardware. Reverify technical claims before publication.
 Maintain README with installation, architecture, limitations and acceptance tests. No automatic publication.
 
-## Roadmap
-V0.5 multi-reel engine: preserve LED bails; independent 12-second 120 vs 160 km/h engineering demo; registries, cricket bat, physics and Asset Lab. V0.6 reusable camera/impact/waveform scenes. V0.7 narration, sound, captions and export quality. Publish LED bails after approval, then UltraEdge. Build once, reuse repeatedly.
+## System-first roadmap
+V0.5: stable multi-reel engine. V0.6: versioned production specifications, validation, capability resolution and storyboard interpreter with browser editor and export. V0.7: AI director and storyboard generation. V0.8: intelligent capability resolution and expansion. V0.9: narration, captions and audio automation. V1.0: end-to-end prompt-to-video pipeline; V1.1: automated quality control.
+Do not prioritize a particular cricket topic or prebuild speculative assets. Add a capability when needed and make it reusable. Prefer JSON-driven productions with no per-reel source edits; retain custom JavaScript definitions for advanced shots. Missing capabilities must be explicitly reported, never silently substituted. Initially ChatGPT is the director; no paid API required. Measure progress by reduction in manual production work. Keep LED bails and bowling speed as regression benchmarks, not new development targets.
