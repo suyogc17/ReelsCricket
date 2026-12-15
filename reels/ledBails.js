@@ -66,11 +66,9 @@ function headingAt(t) {
   } else if (t < 9) {
     return 'ZING WICKET SYSTEM';
   } else if (t < 15) {
-    return
-      'INSIDE THE BAIL<br><small>ILLUSTRATIVE MODEL</small>';
+    return 'INSIDE THE BAIL<br><small>ILLUSTRATIVE MODEL</small>';
   } else if (t < 21) {
-    return
-      t < 18
+    return t < 18
         ? 'ONE END LIFTS<br><small>ILLUSTRATIVE MODEL</small>'
         : 'BOTH ENDS CLEAR<br><small>ILLUSTRATIVE MODEL</small>';
   } else if (t < 27) {
