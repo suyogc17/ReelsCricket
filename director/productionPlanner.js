@@ -74,15 +74,7 @@ export function analyzePacket(packet,brief){
 export function parsePacket(text,brief){
  if(typeof text!=='string'||text.length>100000)return {ok:false,renderable:false,errors:[{path:'$',message:'Packet exceeds 100,000 characters'}],gaps:[],unverified:[],warnings:[],spec:null};
  let packet;try{packet=JSON.parse(text);}catch{return {ok:false,renderable:false,errors:[{path:'$',message:'Invalid JSON. Paste only the JSON object.'}],gaps:[],unverified:[],warnings:[],spec:null};}
- try{return {...analyzePacket(packet,brief),packet};}catch{return {ok:false,renderable:false,errors:[{path:'
-}
-export function createHandoff(result,{reviewed=false}={}){
- if(!result?.renderable||!result.spec)throw new Error('Resolve all specification errors and capability gaps first.');
- if(result.unverified.length)throw new Error('Resolve unverified claims before production handoff.');
- if(!reviewed)throw new Error('Human research and visual-plan review is required.');
- return JSON.stringify(result.spec,null,2);
-}
-,message:'Malformed packet values. Check field types and identifiers.'}],gaps:[],unverified:[],warnings:[],spec:null};}
+ try{return {...analyzePacket(packet,brief),packet};}catch{return {ok:false,renderable:false,errors:[{path:'$',message:'Malformed packet values. Check field types and identifiers.'}],gaps:[],unverified:[],warnings:[],spec:null};}
 }
 export function createHandoff(result,{reviewed=false}={}){
  if(!result?.renderable||!result.spec)throw new Error('Resolve all specification errors and capability gaps first.');
